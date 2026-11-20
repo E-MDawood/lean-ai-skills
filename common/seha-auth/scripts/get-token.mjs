@@ -239,52 +239,44 @@ async function selectService(page, serviceName) {
     await clickWithFallback(page, serviceItemSelector);
 }
 
+// The app may write an empty token first ("null" in redux-persist) and only store the real one after a
+// redirect round trip (its own sign-in), during which the iframe navigates; so only a JWT counts as found,
+// and the frame is looked up again on every attempt.
+const JWT_PATTERN = /^[\w-]+\.[\w-]+\.[\w-]*$/;
+
+async function readIframeAuth(page, iframeSelector) {
+    try {
+        const frame = await (await page.$(iframeSelector))?.contentFrame();
+        return frame ? await frame.evaluate(() => localStorage.getItem("persist:auth") ?? "") : "";
+    } catch {
+        return "";
+    }
+}
+
+function tokenFrom(raw) {
+    if (!raw) return null;
+    try {
+        let value = JSON.parse(raw).token;
+        if (typeof value === "string" && value.startsWith('"')) value = JSON.parse(value);
+        return typeof value === "string" && JWT_PATTERN.test(value) ? value : null;
+    } catch {
+        return null;
+    }
+}
+
 async function extractTokenFromIframe(page, iframePattern) {
     const iframeSelector = `iframe[src*="${iframePattern}"]`;
     await page.waitForSelector(iframeSelector, { timeout: 30000 });
 
-    const iframeHandle = await page.$(iframeSelector);
-    if (!iframeHandle) {
-        throw new Error(`Could not find iframe matching "${iframePattern}"`);
-    }
-
-    const frame = await iframeHandle.contentFrame();
-    if (!frame) {
-        throw new Error(`Could not access content frame for iframe matching "${iframePattern}"`);
-    }
-
-    await frame.waitForLoadState("domcontentloaded");
-    await page.waitForTimeout(3000);
-
-    const maxAttempts = 10;
+    const maxAttempts = 30;
     const intervalMs = 2000;
     let lastRaw = "";
 
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-        const raw = await frame.evaluate(() => localStorage.getItem("persist:auth") ?? "");
-        lastRaw = raw;
-
-        if (raw) {
-            try {
-                const parsed = JSON.parse(raw);
-                let value = parsed.token;
-                if (value === undefined || value === null) {
-                    throw new Error(
-                        `Key "token" not found in parsed persist:auth. Available keys: [${Object.keys(parsed).join(", ")}]`
-                    );
-                }
-                if (typeof value === "string" && value.startsWith('"')) {
-                    value = JSON.parse(value);
-                }
-                if (value) return value;
-            } catch (e) {
-                if (attempt === maxAttempts) throw e;
-            }
-        }
-
-        if (attempt < maxAttempts) {
-            await new Promise((r) => setTimeout(r, intervalMs));
-        }
+        lastRaw = await readIframeAuth(page, iframeSelector);
+        const token = tokenFrom(lastRaw);
+        if (token) return token;
+        await new Promise((r) => setTimeout(r, intervalMs));
     }
 
     throw new Error(
