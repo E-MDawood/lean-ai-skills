@@ -43,4 +43,5 @@ T6 -> T3, T4
 - **Declare dependencies explicitly** with `depends on Tn`.
 - **Reference the parent story's Jira key** on every task, so the implementer can trace back to the plan section for full context.
 - **Be specific** — target file path, type/component name, or key behavior in the description itself. A task should be actionable without re-reading the full plan.
+- **Name deployment items in the task.** When a task adds an env var, a migration, a config value, an integration or a manual step, say so in its description (e.g. `- adds env var TPA_BASE_URL; update deployment-requirements.md`). The task isn't done until that file reflects the change.
 - **Don't start Phase 7 (implementation) until `tasks.md` exists** — even if the plan feels obvious enough to skip straight to coding.

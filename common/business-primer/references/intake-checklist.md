@@ -33,7 +33,9 @@ If the connector errors (for example `403 The app is not installed on this insta
 
 ## 3. Attachments
 
-You cannot download Jira attachments. For each story, list the attachment file names you saw in the record and ask the user to place them in `docs/stories/<STORY-KEY>/`. Ask the same for attachments of sub-tasks.
+Follow the `sprint-planning` skill's `references/jira-attachments.md` to get them: list each story's attachments (sub-tasks too), check that the Claude in Chrome extension is connected and signed in to Jira, and download them right away, one file at a time. Ask the user only if that fails: fix the connection and retry, download by hand, or skip.
+
+Save them in the story attachments folder that the `sprint-planning` skill's `references/folder-layout.md` defines. Use the sprint's folder when the user knows the sprint; otherwise use that file's location for stories not yet in a sprint. If the sprint-planning skill isn't installed, ask the user where to save them.
 
 ## 4. Other material to request
 
@@ -42,7 +44,7 @@ Ask once, as a checklist:
 - **Appendices** the stories refer to (status lists, code lists, role matrix, SLAs, numbering, attachment rules).
 - **Project or sprint plan** (which stories in which sprint, dates).
 - **Existing question or gap lists** from a team lead, BA or backend team (merge, don't duplicate).
-- **Designs or mockups** (Figma links, screenshots) → `docs/designs/` or the story folder.
+- **Designs or mockups** (Figma links, screenshots) → the designs folder or the story's attachments folder, as defined in the `sprint-planning` skill's `references/folder-layout.md`.
 - **API specs / Swagger / integration guides** for the systems involved.
 - **Names and owners of external systems** mentioned in the stories.
 - **Language preference** for the outputs (for example English with Arabic labels).

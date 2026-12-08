@@ -387,8 +387,9 @@ should never be pointed at a production SEHA environment.
 
 ## Gitignore
 
-Unlike `docs/designs/`, `docs/stories/`, and `docs/browser-check/` (which are
-wholly gitignored), only `docs/seha-auth/cache.json` gets ignored here —
+Unlike the attachment, design and screenshot folders (see the `sprint-planning`
+skill's `references/folder-layout.md`), which are usually gitignored whole,
+only `docs/seha-auth/cache.json` gets ignored here —
 add exactly that path (not the whole `docs/seha-auth/` folder) to the
 consuming project's `.gitignore` the first time this skill is used there.
 `config.json` and `users.json` are meant to be committed: they're small,

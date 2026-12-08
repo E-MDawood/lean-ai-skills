@@ -1,0 +1,11 @@
+{
+  "name": "deployment-document-reference-builder",
+  "private": true,
+  "description": "Rebuilds references/deployment-document-reference.docx. Not used when the skill runs.",
+  "scripts": {
+    "build": "node build.js && python3 postprocess.py ../deployment-document-reference.docx"
+  },
+  "dependencies": {
+    "docx": "9.16.2"
+  }
+}

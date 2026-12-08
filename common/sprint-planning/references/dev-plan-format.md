@@ -16,6 +16,7 @@
 ## <Jira key>: <Story title>
 ### Implementation Changes                (### Frontend Changes / ### Backend Changes when the project type adds clarity)
 ### Data / Metadata / Contract Details     (when needed)
+### Deployment Impact                      (always: env vars, migrations, config, integrations, URLs, manual steps; or "None")
 
 ## <next story>
 ...
@@ -47,6 +48,10 @@ Every story section must let an implementer work from it without needing the cha
 - For workflow-heavy stories, write the workflow path out as text in the plan when implementation depends on flow diagrams, screenshots, or attachments, so the plan stays implementation-ready even if the implementer never reopens the original images.
 - When a plan changes a filter, size limit, naming format, or validation rule, state the exact values and exact touchpoints, not just "update" or "support."
 
+## Deployment Impact
+
+Every story section ends with a `### Deployment Impact` subsection, even when the answer is `None beyond a normal deploy`. Writing it here, while the design is fresh, is what lets the deployment document be generated at the end without anyone reconstructing what changed. List each expected item concretely (the env var key, the migration's purpose, the external URL, the manual step), then copy every item into `docs/plans/sprint-<N>/deployment-requirements.md` marked `Planned`. See `references/deployment-requirements.md`.
+
 ## Plan review before moving on (gate)
 
 This is the highest-leverage review point in the whole skill — this file is what gets translated directly into code, so it needs to be as flawless as possible before that happens.
@@ -63,6 +68,7 @@ Checklist for the reviewer:
 - Any place the plan silently assumes an answer to something still open in `business-questions.md`.
 - Internal contradictions between two sections of the plan itself (the same field given two different rules in two places).
 - Missing zero-state/empty-state/out-of-scope statements where the format above calls for them.
+- A story whose changes clearly need an env var, migration, config value, integration or manual step that its `### Deployment Impact` doesn't list.
 
 **Gate**: don't move into Phase 5/6 while the reviewer's findings are unresolved. Fix what's found, and re-run the check on anything substantially rewritten as a result. Re-run this same review any time the plan is amended later (e.g. a reopened Phase 3 question changes something already written).
 

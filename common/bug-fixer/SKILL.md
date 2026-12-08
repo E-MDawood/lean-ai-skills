@@ -44,35 +44,13 @@ Before proceeding, ask the user any of the following if the answer is not availa
 
 All files below are optional. Load what is present and skip what is not — their absence never blocks the next step.
 
-**Planning docs** — if a `docs/plans/` directory exists, locate the sprint folder for the sprint number from Step 1. The standard layout is `docs/plans/sprint-<number>/`, but some repos group sprints under a domain or project subfolder instead, e.g. `docs/plans/<domain>/sprint-<number>/` — don't assume either layout, search for a `sprint-<number>` folder anywhere one level or two levels under `docs/plans/`. If the sprint number is unknown, or several `sprint-<number>` folders match across different domain subfolders, use the Jira key, story title, project/component, or affected feature to pick the most relevant one, and prefer the most recently modified if still ambiguous.
-
-Whichever folder it turns out to be, look for these files inside it:
-
-```
-codebase.md                          ← map of the relevant code, endpoints, and patterns at planning time
-stories.md                           ← the story captured exactly as written, verbatim
-analysis-notes.md                    ← resolved scope decisions and the internal reasoning behind them
-business-questions.md                ← open questions raised during planning and how they were resolved
-stories-plan.md                      ← intended behavior per story
-<feature>-plan.md                    ← feature/domain-scoped plan, used instead of stories-plan.md when the sprint was grouped that way
-frontend-to-backend-api-changes.md   ← API contract changes proposed by the frontend
-backend-to-frontend-api-changes.md   ← API contract changes proposed by the backend
-api-changes-inconsistencies.md       ← mismatches found between the two proposals, and how they were resolved
-tasks.md                             ← the dependency-ordered checklist actually followed during implementation
-```
+**Where to look** — the planning docs, story attachments and designs follow the `sprint-planning` skill's folder layout, defined once in its `references/folder-layout.md` (installed at `.claude/skills/sprint-planning/references/folder-layout.md`). Read that file for the paths and for how to find the sprint folder for the sprint number from Step 1, then read whichever of its files exist for this story. If the sprint-planning skill isn't installed, search `docs/plans/` for a `sprint-<number>` folder and read the markdown files in it.
 
 `codebase.md`, `stories.md`, `analysis-notes.md`, and `business-questions.md` give the scope and intent behind a story; `stories-plan.md`/`<feature>-plan.md` and `tasks.md` give the concrete implementation that was supposed to happen. Read both groups when available — a bug is often a gap between the two. In a backend repo, only backend-relevant files will exist (there's no frontend counterpart to look for); in a frontend repo, the reverse — treat any of these as optional, not a fixed checklist every project must have.
 
-**Story attachments** — if present, check for the relevant story key or range:
-```
-docs/stories/<story-key>/
-docs/stories/<story-key-range>/
-```
+**Open bugs** — read the sprint's `open-bugs.md` (format in the `sprint-planning` skill's `references/open-bugs.md`). The bug may already be listed, with details, a status (postponed, waiting for business) or a reason it wasn't fixed earlier. Pick up from there instead of starting over.
 
-**Reference material** — load if present:
-- `docs/designs/` — UI designs *(frontend)*
-- `docs/diagrams/` — architecture diagrams *(backend)*
-- `docs/api/swagger.json` — API contract reference
+**Story attachments and designs** — check the story's attachment folder and the sprint's designs folder from the same layout, including its fallback to older folders. Also load, if present, the architecture diagrams *(backend)* and the API contract reference listed there.
 
 When planning docs are found, read them before touching any code — the bug may be a deviation from the plan, a contract mismatch, or a regression from an adjacent change, and understanding the intent first prevents fixing in the wrong direction.
 
@@ -98,6 +76,8 @@ With full context loaded:
    - **Running in a frontend repo, but the root cause is on the backend** (wrong data returned, a missing/broken endpoint, server-side validation, etc.): stop, do not attempt a backend fix from here. Tell the user this is most likely a backend issue, with the specific reason why, and offer to confirm it by exploring the backend repo, read-only, if they provide its path — that pass is only to confirm or refute the root cause, never to fix it there; any actual fix in that repo is a separate action the user takes themselves.
    - **Running in a backend repo, but the root cause is on the frontend** (a client-side rendering, state, or validation bug the backend can't fix): stop, do not attempt a frontend fix from here. Tell the user this is most likely a frontend issue, with the specific reason why, and offer the same read-only confirmation pass against the frontend repo if given its path.
    - Only continue to Step 4 once the root cause is confirmed to belong to the side this repo actually is.
+
+**When the fix doesn't happen now**, add the bug to the sprint's `open-bugs.md` (or update its entry) before stopping, so it isn't lost. This covers a fix the user decides to postpone, one waiting for a business answer (also add the question to `business-questions.md`), and a root cause that belongs to the other side's repo (status `Waiting for backend` / `Waiting for frontend`). Use the sprint the story was planned in, or the current sprint if it can't be traced.
 
 **Ask before proceeding if:**
 - The correct intended behavior is ambiguous in both the code and the planning docs, with no clear evidence either way
@@ -131,4 +111,7 @@ Fix: <what was changed and where>
 Planning reference: <path to the planning file that informed the fix>  ← omit if no relevant docs found
 Tests: <what was added or updated>
 Follow-up needed: <note if a contract fix or cross-team coordination is required>
+Open bugs: <entry deleted from open-bugs.md / set to "Fixed, awaiting retest" / not listed>
 ```
+
+Once the fix is verified, delete the bug's entry from `open-bugs.md`. If it can only be confirmed later (for example after a QA deploy), set it to `Fixed, awaiting retest` instead.

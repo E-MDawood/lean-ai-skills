@@ -22,6 +22,11 @@ docs/plans/sprint-<N>/
   codebase.md                     (unchanged — still sprint-wide, not per batch)
   analysis-notes.md               (unchanged — still sprint-wide, not per batch)
   business-questions.md           (unchanged — still sprint-wide, not per batch)
+  pm-requirements.md              (sprint-wide, not per batch)
+  open-bugs.md                    (sprint-wide, each bug notes its batch)
+  deployment-requirements.md      (sprint-wide, with a Batch column; see references/deployment-requirements.md)
+  stories-attachments/<KEY>/      (sprint-wide, not per batch)
+  designs/                        (sprint-wide, not per batch)
   stories-plan.md                ← now an OVERVIEW file, not the dev plan itself
   tasks.md                        ← now an OVERVIEW file, not the task list itself
   batches/

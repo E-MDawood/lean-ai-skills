@@ -16,7 +16,7 @@ description: Test a frontend batch or story end to end, against MSW mocks during
 1. **Scenarios:** take them from the plan, not from memory or imagination:
    - the batch's `stories-plan.md` (its **Test Plan**, especially the "Browser check" list);
    - the batch's `tasks.md` (the browser-check task);
-   - for a retest, the open rows in the batch's `api-changes-inconsistencies.md`.
+   - for a retest, the batch's entries in the sprint's `open-bugs.md` (the `sprint-planning` skill's `references/open-bugs.md`), starting with those marked `Fixed, awaiting retest`.
 
    If a scenario in the plan is unclear, ask rather than guess.
 2. **Contract:** the batch's contract file (`frontend-to-backend-api-changes.md` or `backend-to-frontend-api-contract.md`). It tells you what the backend should send, so you can tell a frontend issue from a backend one.
@@ -91,9 +91,9 @@ Then two short sections:
 - **Screenshots and files** - where they are.
 
 Also update the planning docs:
-- Add the backend issues as open rows in the batch's `api-changes-inconsistencies.md`, and remove rows that the test confirmed fixed (record the confirmation in `analysis-notes.md`).
+- Add every issue not fixed in this run (all backend issues, and frontend issues waiting for the user's confirmation) to the sprint's `open-bugs.md`, in the format the `sprint-planning` skill's `references/open-bugs.md` gives. Delete the entries this run confirmed fixed. A problem with the contract itself (ambiguous, or the two sides disagree) goes into `api-changes-inconsistencies.md` instead.
 - Tick the browser-check task in the batch's `tasks.md` when every scenario passed, or note which ones are still blocked and why.
 
 ## Re-testing
 
-After each backend fix round, re-run **only** the scenarios tied to the fixed rows, plus a quick pass over what already worked to catch regressions. Report against the previous results: what's now fixed, what's still open, and anything new.
+After each fix round, re-run **only** the scenarios tied to the bugs that were fixed (`open-bugs.md`), plus a quick pass over what already worked to catch regressions. Report against the previous results: what's now fixed, what's still open, and anything new.

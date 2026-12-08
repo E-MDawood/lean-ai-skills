@@ -22,7 +22,7 @@ Keep the original-language text; translate in your own outputs but quote origina
 
 ## Stories vs BRD comparison
 
-Run `python3 scripts/compare_docs.py docs/brd.docx "docs/stories/*/*.docx"`. It reports, per story file, how many table rows are not found in the BRD. Zero everywhere means the BRD's use cases are identical, so only extract what the BRD adds. Rows that differ are a gap: ask which version wins.
+Run `python3 scripts/compare_docs.py docs/brd.docx "<story-docs-glob>"`, where the glob matches the story `.docx` files in the story attachments folders (`<attachments-folder>/*/*.docx`; locations in the `sprint-planning` skill's `references/folder-layout.md`). The script takes one glob, so run it once per folder if the stories are spread across several sprints or the older folder. It reports, per story file, how many table rows are not found in the BRD. Zero everywhere means the BRD's use cases are identical, so only extract what the BRD adds. Rows that differ are a gap: ask which version wins.
 
 ## Enum and field inventory
 

@@ -22,7 +22,7 @@ In contract-check mode you may read the backend's source (if it's reachable on d
 
 ## Step 1 — Gather the inputs
 
-1. **The contract:** whichever side wrote it - `backend-to-frontend-api-contract.md` / `backend-to-frontend-api-changes.md`, or `frontend-to-backend-api-changes.md` - plus the open rows of `api-changes-inconsistencies.md` for a retest. Don't depend on frontend code: the contract is the source of truth for what the API should do.
+1. **The contract:** whichever side wrote it - `backend-to-frontend-api-contract.md` / `backend-to-frontend-api-changes.md`, or `frontend-to-backend-api-changes.md` - plus, for a retest, the open entries in the sprint's `open-bugs.md` (the `sprint-planning` skill's `references/open-bugs.md`) and the open rows of `api-changes-inconsistencies.md`. Don't depend on frontend code: the contract is the source of truth for what the API should do.
 2. **The endpoints in scope:** the ones the batch or story adds or changes. List them with method and path.
 3. **Base URL:** the local API (self-review) or the dev backend (contract check).
 4. **Roles and auth:** which roles may call each endpoint, and which may not. Don't assume how the project authenticates:
@@ -67,4 +67,5 @@ Use the same four lists as `frontend-testing`:
 
 Then:
 - **Data changed and restored** - from `db-test-setup`'s report (data only; this skill owns the case results), or "none".
-- **Contract updates** - in contract-check mode, add the backend issues as open rows in the batch's `api-changes-inconsistencies.md`; in self-review mode, update the backend's contract file if the fix changed behaviour the frontend relies on, and say so.
+- **Open bugs** - add every issue not fixed in this run to the sprint's `open-bugs.md` (the `sprint-planning` skill's `references/open-bugs.md`), and delete the entries this run confirmed fixed. In contract-check mode that's every backend issue; in self-review mode, the ones left waiting for the user's confirmation.
+- **Contract updates** - in contract-check mode, a problem with the contract itself (ambiguous, or the two sides disagree) goes into the batch's `api-changes-inconsistencies.md`; in self-review mode, update the backend's contract file if the fix changed behaviour the frontend relies on, and say so.

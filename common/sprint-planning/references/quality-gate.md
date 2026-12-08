@@ -44,7 +44,7 @@ For each distinct UI surface (a page, a modal, a flow-state) a story touches:
 3. **Launch and drive the app headless** — delegate to the `run` skill first, it already knows how to do this per project type. If `run`'s preferred tool isn't available or it fails, fall back to the `browser-check` skill instead of improvising a Playwright/Puppeteer setup by hand — it's the project's browser capability (starting the app, logging in, driving and capturing) and already knows to ask about the auth method rather than assume one. No visible browser window, ever, regardless of which of the two ends up driving.
 4. **Capture one screenshot** of the surface in its expected state(s), and tell whichever tool is driving to save it under `docs/browser-check/<STORY-KEY>/<surface-name>.png` — `browser-check` knows this destination and will target it directly when asked. If the tool doing the driving doesn't support a destination argument, take whatever it produced and move it there yourself; don't leave it wherever the tool's own default is.
 5. **Compare against the intended look**:
-   - A design exists (`docs/designs/`, `docs/stories/<key>/`) → compare against it directly: layout, content, behavior.
+   - A design exists (the sprint's `designs/` or `stories-attachments/<key>/`, or the older `docs/designs/` / `docs/stories/<key>/`) → compare against it directly: layout, content, behavior.
    - No design exists → compare against the look the implementation was written to produce: nothing visually broken (overlap, cut-off text, misalignment), all relevant states rendering correctly, labels/text correct in both languages including RTL layout, and logical correctness (conditional fields/buttons actually behaving as specified, not just present).
 6. **End with exactly one screenshot per surface** at `docs/browser-check/<STORY-KEY>/<surface-name>.png`. If a screenshot reveals an issue that gets fixed, delete the stale screenshot when re-capturing — never leave more than one image for the same surface.
 7. **Report findings** — what was checked, what passed, what didn't and got fixed, what was skipped and why — rather than silently passing or failing.
@@ -60,12 +60,22 @@ Two skills test the work itself, alongside the checks above. Both produce the sa
 
 **Order in a frontend repo:** run `backend-testing` first once the backend says it has deployed. It's cheaper, and it catches contract problems before the slower browser scenarios run into them. Then run `frontend-testing` against the real backend.
 
-**Feeding the plan:** backend issues from either gate go into the batch's `api-changes-inconsistencies.md` as open rows; rows a gate confirms fixed are removed and the confirmation recorded in `analysis-notes.md`. Blocked scenarios stay listed until they can be run.
+**Feeding the plan:** every frontend or backend issue a gate reports and doesn't fix in the same run goes into the sprint's `open-bugs.md` (see `references/open-bugs.md`); entries a gate confirms fixed are deleted. Only a problem with the contract itself (the two sides disagree, or it's ambiguous) goes into `api-changes-inconsistencies.md` instead. Blocked scenarios stay listed in the test report until they can be run.
 
-**Re-entry:** after each backend fix round, re-run the gates for the fixed rows (and a quick regression pass) rather than the whole set.
+**Re-entry:** after each fix round, re-run the gates for the bugs marked `Fixed, awaiting retest` in `open-bugs.md` (and a quick regression pass) rather than the whole set.
 
 The **UI validation** check above is the lighter version for a single surface while it's being built. `frontend-testing` replaces it once the full set of scenarios is being run.
 
+## Deployment readiness
+
+Run this once per sprint (or per batch, if batches deploy separately) after the last task's checks pass, so the deployment document can be generated straight away. See `references/deployment-requirements.md` for the file format.
+
+1. **Compare the file against the actual changes**, not against memory. Diff the sprint's work against the branch it started from and look for: new or renamed env var keys (in config files, `.env*` examples, `appsettings*.json`, `import.meta.env.VITE_*`), new migrations (backend `Migrations/` folder), new config sections or feature flags, new external URLs or HTTP clients, and new static resources. Anything in the diff that's missing from `deployment-requirements.md` gets added now.
+2. **Resolve every `Planned` row**: set it to `Done` with the real name, or `Dropped` with a reason.
+3. **List what's still pending from the PM** in `pm-requirements.md`, especially values the deployment needs (production URLs, secrets, DNS, whitelisting). Ask the user whether any have arrived.
+4. **Set the file's status**: `Ready for deployment document` if nothing above is open; otherwise leave it `In progress` and tell the user exactly what's missing.
+5. **Offer to generate the deployment document** with the `deployment-doc` skill, which reads this file. If that skill isn't installed in this repo, say so. The file itself is then the handoff.
+
 ## After the gate
 
-Once every task in `tasks.md` for the current story (or the whole sprint) is checked and has passed this gate, the sprint-planning cycle for that scope is complete. If new work surfaces after this point that wasn't in the original stories, treat it as a new pass through this same skill rather than quietly extending the current one.
+Once every task in `tasks.md` for the current story (or the whole sprint) is checked and has passed this gate, and `open-bugs.md` has nothing for that scope in `Open`, `In progress` or `Fixed, awaiting retest`, the sprint-planning cycle for that scope is complete. List any postponed bugs, and any waiting on someone, for the user when closing. If new work surfaces after this point that wasn't in the original stories, treat it as a new pass through this same skill rather than quietly extending the current one.

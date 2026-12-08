@@ -25,26 +25,7 @@ description: Use this skill when writing or updating unit/integration tests for 
 
 ## Docs Folder Structure (Reference)
 
-```
-docs/
-├── estimation/
-│   └── sprint-<N>-estimation.md
-├── api/
-│   └── swagger.json
-├── designs/                                    ← frontend only, .gitignored
-├── stories/
-│   └── {JIRA-ID}/                              ← one folder per story
-│       └── *.md / attachments
-├── diagrams/                                   ← backend architecture
-└── plans/
-    ├── README.md
-    └── sprint-<N>/
-        ├── frontend-to-backend-api-changes.md
-        ├── backend-to-frontend-api-changes.md
-        ├── stories-plan.md
-        ├── api-changes-inconsistencies.md
-        └── deployment-requirements.md
-```
+Planning docs and story attachments follow the `sprint-planning` skill's folder layout, defined once in its `references/folder-layout.md` (installed at `.claude/skills/sprint-planning/references/folder-layout.md`). Read that file for the paths instead of assuming them. If the sprint-planning skill isn't installed, search `docs/plans/` for the sprint folder.
 
 ---
 
@@ -64,9 +45,11 @@ AskUserQuestion:
 
 Read every `.md` file found in:
 
-- `docs/plans/sprint-{N}/` — current sprint plan
-- `docs/plans/sprint-{N-1}/` — previous sprint (context only)
-- `docs/stories/` — all story folders and their `.md` files
+- The current sprint's folder (sprint `{N}`): its plan files and the `.md` files in its story attachments folder
+- The previous sprint's folder (sprint `{N-1}`): context only
+- The older story attachments folder, if the repo still has one
+
+Find each of these through the folder layout above.
 
 ### Step 0C — Present findings and ask
 
