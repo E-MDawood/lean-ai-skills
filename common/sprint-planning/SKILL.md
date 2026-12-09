@@ -9,7 +9,9 @@ description: >
   Also trigger when the user asks to pick back up on an in-progress sprint plan,
   or references docs/plans/sprint-<N>/ files. Covers downloading Jira story
   attachments, tracking what's pending from the PM, and building the sprint's
-  deployment requirements as the work happens.
+  deployment requirements as the work happens. Also trigger when the PM
+  or user asks for the sprint scope (DB changes, new APIs, integrations,
+  permissions, Kafka topics, backend or frontend changes).
 ---
 
 # Sprint Planning Skill
@@ -26,6 +28,8 @@ Three files run across all phases rather than belonging to one:
 - **`pm-requirements.md`**: anything the team needs the PM to provide or do (designs, access, credentials, environment values, sign-offs). Add items the moment they come up, in any phase. See `references/pm-requirements.md`.
 - **`open-bugs.md`**: every frontend and backend bug in the sprint's work that isn't fixed yet, whether it came from a test run, from Jira, or was postponed or is waiting on a business answer. Delete an entry once its fix is confirmed. See `references/open-bugs.md`.
 - **`deployment-requirements.md`**: env vars, migrations, integrations, URLs, manual steps and rollback notes, recorded as they're planned and built, so the deployment document can be generated as soon as development ends. See `references/deployment-requirements.md`.
+
+The PM also gets **`sprint-scope.md`**: one Yes/No table saying whether the sprint has DB changes, new APIs for other services, a new external integration, new permissions or roles, a new Kafka topic, backend changes and frontend changes. Written at the end of Phase 4 and kept current after that. If the user asks for the sprint scope earlier, write what's known and mark the rest `To be confirmed`. See `references/sprint-scope.md`.
 
 ---
 
@@ -52,6 +56,7 @@ Three files run across all phases rather than belonging to one:
      | Dev plan complete and self-contained, any contract inconsistencies resolved, no `tasks.md` | Phase 6 |
      | `tasks.md` exists with unchecked items | Phase 7 |
      | All tasks in `tasks.md` checked | Phase 8 |
+   - **If the user only asks for the sprint scope**, write or refresh `sprint-scope.md` from whatever planning exists (see `references/sprint-scope.md`), show the table, and stop there. Don't continue into the next phase unless they ask.
    - **Always announce the inferred phase** and a one-line summary of what already exists (e.g. "Sprint 6 already has `codebase.md` and `stories.md`; `business-questions.md` has 4 open items across 2 stories; 2 items pending from the PM, one blocking REDJ-463; 3 open bugs (2 backend, 1 frontend postponed) — continuing the clarification round.") before proceeding, so the user can correct it if it's wrong.
    - **If `docs/plans/sprint-<N>/batches/` exists**, the sprint is batched — phase-detect per batch folder instead of against the sprint-root `stories-plan.md`/`tasks.md` (those are just the overview now, see `references/batching.md`), and report status per batch in the phase announcement (e.g. "batch-1 is at Phase 7, batch-2 is at Phase 4, batch-3 hasn't started").
 
@@ -92,6 +97,7 @@ Three files run across all phases rather than belonging to one:
 - See `references/dev-plan-format.md` for section structure and the self-containment rules (exact enum values, field names, endpoint paths — no vague verbs like "update"/"support" without specifics).
 - Each story section includes a `### Deployment Impact` subsection. Create `deployment-requirements.md` here and copy each expected item into it as `Planned`. See `references/deployment-requirements.md`.
 - Before starting a story, check `pm-requirements.md` for items that block it and ask the user whether they've arrived.
+- Once the plan is written, write `sprint-scope.md` (the Yes/No scope table for the PM) and show it to the user. See `references/sprint-scope.md`.
 - **Gate**: once written, this plan gets reviewed by a fresh subagent before moving on — this is the file that turns directly into code, so it's the highest-leverage place in the whole skill for a review pass. See "Plan review before moving on" in `references/dev-plan-format.md`.
 
 ## Phase 5 — API contract files (only when the sprint changes a contract)
@@ -99,6 +105,7 @@ Three files run across all phases rather than belonging to one:
 - First determine whether backend has already built/specified the relevant endpoints (Swagger is the source of truth, propose only for genuine gaps) or hasn't yet (write a full proposal). Ask if the user's prompt doesn't already make this clear — don't assume.
 - `frontend-to-backend-api-changes.md` (frontend-owned proposal) or `backend-to-frontend-api-changes.md` (backend-owned proposal), plus `api-changes-inconsistencies.md` once both sides' proposals are compared. **If batched, these live inside the batch folder that actually needs them (`docs/plans/sprint-<N>/batches/batch-<M>/`) — not every batch needs one.**
 - Add any new external endpoint, callback or integration partner the contract introduces to `deployment-requirements.md`.
+- Update `sprint-scope.md` if the contracts add a new API for other services or a new external integration.
 - See `references/api-contract-format.md`.
 
 ## Phase 6 — Task breakdown → `tasks.md`

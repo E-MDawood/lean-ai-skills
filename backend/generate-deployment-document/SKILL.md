@@ -50,6 +50,7 @@ This is needed to find the sprint's `deployment-requirements.md` (see the folder
 - Read the sprint's `deployment-requirements.md` (path from the folder layout above). Sprint planning builds it up during the sprint, and its format is defined in the sprint-planning skill's `references/deployment-requirements.md`.
 - Extract: new environment variables, DNS entries, new integrations, config, manual steps, deployment order, rollback notes
 - If its status line isn't `Ready for deployment document`, or rows are still `Planned`, tell the developer which items are open before going on
+- Read the sprint's `sprint-scope.md` too, if it exists, and compare it with what you detect. If they disagree (it says no database changes but there are scripts, no new integration but section 04 has one), tell the developer, because the PM was told the other answer. Don't change `sprint-scope.md` yourself.
 - Read the sprint's `pm-requirements.md` too, if it exists: values still pending from the PM (production URLs, secrets, DNS) can't be filled in yet, so list them for the developer. Any that are still unknown when the document is generated go in as `MISSING:` markers (see "Missing values" in Phase 5)
 - If the file does not exist: note it as missing, will ask developer
 

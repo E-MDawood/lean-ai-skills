@@ -15,6 +15,7 @@ docs/plans/
     analysis-notes.md             resolved scope decisions and the reasoning behind them (Phase 3)
     business-questions.md         open questions for the business, shareable outside the team (Phase 3)
     pm-requirements.md            what's still pending from the PM, and what was received (any phase)
+    sprint-scope.md               Yes/No table of the sprint's kinds of change, for the PM (Phase 4 on)
     open-bugs.md                  every bug in this sprint's work not yet fixed, frontend and backend (any phase)
     brd.pdf                       the sprint's Business Requirements Document, when there is one
     stories-attachments/
@@ -34,7 +35,7 @@ docs/plans/
 ```
 
 - **Finding the sprint folder.** The standard place is `docs/plans/sprint-<N>/`. Some repos group sprints under a domain or project folder instead, `docs/plans/<domain>/sprint-<N>/`. Look for a `sprint-<N>` folder one or two levels under `docs/plans/`. If several match, pick by Jira key, story title or feature, then by most recently modified, and ask when it's still unclear.
-- **Batched sprints.** When `batches/` exists, the sprint-root `stories-plan.md` and `tasks.md` are cross-batch overviews; the real plan and tasks are per batch. Everything else (`stories.md`, `analysis-notes.md`, `business-questions.md`, `pm-requirements.md`, `open-bugs.md`, `deployment-requirements.md`, `stories-attachments/`, `designs/`) stays at the sprint root. See `references/batching.md`.
+- **Batched sprints.** When `batches/` exists, the sprint-root `stories-plan.md` and `tasks.md` are cross-batch overviews; the real plan and tasks are per batch. Everything else (`stories.md`, `analysis-notes.md`, `business-questions.md`, `pm-requirements.md`, `sprint-scope.md`, `open-bugs.md`, `deployment-requirements.md`, `stories-attachments/`, `designs/`) stays at the sprint root. See `references/batching.md`.
 - Not every file exists in every sprint or every repo. A backend repo has no frontend-only content, a sprint with no contract change has no contract files, and `pm-requirements.md` only exists once something is pending. Treat each file as optional.
 
 ## Stories that aren't in a sprint yet
