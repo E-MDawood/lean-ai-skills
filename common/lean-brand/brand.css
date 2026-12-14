@@ -1,0 +1,43 @@
+/* Lean brand tokens for HTML output (pages, reports, title cards). Values match brand.json. */
+@import url("https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap");
+
+:root {
+    --lean-primary: #1a2da0;
+    --lean-navy: #00003b;
+    --lean-logo-navy: #111c4e;
+    --lean-text: #000000;
+    --lean-white: #ffffff;
+    --lean-grey: #f3f3f3;
+    --lean-magenta: #a905b7;
+    --lean-font: "Cairo", "Segoe UI", Tahoma, sans-serif;
+}
+
+.lean-cover {
+    background: var(--lean-primary);
+    color: var(--lean-white);
+    font-family: var(--lean-font);
+}
+
+.lean-section {
+    background: var(--lean-white);
+    color: var(--lean-primary);
+    font-family: var(--lean-font);
+}
+
+.lean-panel {
+    background: var(--lean-grey);
+    border-inline-start: 3px solid var(--lean-primary);
+    padding: 16px 20px;
+}
+
+.lean-title {
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+.lean-rule {
+    width: 96px;
+    height: 6px;
+    border-radius: 3px;
+    background: currentColor;
+}

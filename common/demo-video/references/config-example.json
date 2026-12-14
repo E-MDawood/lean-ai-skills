@@ -1,0 +1,31 @@
+{
+    "appUrl": "https://app.example",
+    "loginUrl": "{appUrl}/?token={token}",
+    "locale": "ar-SA",
+    "dir": "rtl",
+    "brandLine": "The platform's full name, shown on every title card",
+    "ackButtons": [
+        "OK"
+    ],
+    "viewport": [
+        1440,
+        900
+    ],
+    "api": {
+        "url": "https://app.example/api/endpoint",
+        "collection": "Collection name · dev",
+        "headers": {
+            "Content-Type": "application/json",
+            "X-Api-Key": "$DEMO_API_KEY"
+        },
+        "showHeaders": [
+            "Content-Type",
+            "X-Partner-License"
+        ],
+        "maskHeaders": [
+            "X-Api-Key"
+        ]
+    },
+    "output": "docs/plans/sprint-{n}/sprint-{n}-demo-video.mp4",
+    "_brand": "Optional \"brand\" block: the theme comes from the lean-brand skill; override keys (primary, navy, grey, magenta, logoOnDark, logoOnLight, fontUrl, fontStack) only for a non-Lean client."
+}

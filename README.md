@@ -30,6 +30,8 @@ Skills are grouped into three folders by the kind of project they are for:
 | [db-test-setup](common/db-test-setup/) | Snapshots and restores dev/test database data around a test, for any database engine |
 | [seha-auth](common/seha-auth/) | Gets a dev token for apps embedded in SEHA, for the browser or for API calls |
 | [seha-accounts-check](common/seha-accounts-check/) | Checks the SEHA test accounts from the PM's accounts workbook (roles, service menu, permission IDs in SEHA's token, then the mapping to the app's token), generates the users and permissions reference files, and re-checks only what changed when the sheet is updated |
+| [lean-brand](common/lean-brand/) | Lean's look (colours, Cairo font, logos, cover/section/closing layouts) as `brand.json`, `brand.css` and logo files, for any skill that makes videos, slides, documents or pages for a Lean project |
+| [demo-video](common/demo-video/) | Records a narrated demo video of the app's happy scenarios, role by role, with Lean-branded title cards (from `lean-brand`), and builds one checked MP4 |
 
 ### Frontend
 

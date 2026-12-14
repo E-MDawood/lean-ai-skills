@@ -1,0 +1,53 @@
+{
+    "name": "Lean",
+    "source": "Lean's Arabic presentation template (قالب العرض التقديمي - عربي, 2026)",
+    "colors": {
+        "primary": "#1A2DA0",
+        "navy": "#00003B",
+        "logoNavy": "#111C4E",
+        "text": "#000000",
+        "white": "#FFFFFF",
+        "grey": "#F3F3F3",
+        "magenta": "#A905B7",
+        "themePalette": ["#00003B", "#F0F0F0", "#1A2EA0", "#2FD09A", "#A905B7", "#C4C4C4", "#3C4EBC", "#5352F5", "#BFBFBF"]
+    },
+    "fonts": {
+        "family": "Cairo",
+        "stack": "'Cairo','Segoe UI',Tahoma,sans-serif",
+        "webUrl": "https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap",
+        "weights": { "body": 400, "label": 600, "heading": 700, "title": 800 }
+    },
+    "logos": {
+        "onDark": "assets/lean-logo-white.svg",
+        "onLight": "assets/lean-logo-color.svg",
+        "onDarkPng": "assets/lean-logo-white.png",
+        "onLightPng": "assets/lean-logo-color.png"
+    },
+    "layouts": {
+        "cover": {
+            "background": "primary",
+            "logo": "onDark",
+            "title": "white, 800, bottom on the start side",
+            "subtitle": "white 88%",
+            "rule": "short white line under the text"
+        },
+        "section": {
+            "background": "white",
+            "logo": "onLight",
+            "title": "primary, 800, bottom on the start side",
+            "subtitle": "navy",
+            "rule": "short primary line under the text"
+        },
+        "closing": {
+            "background": "primary",
+            "logo": "onDark, centred at the bottom",
+            "title": "white, 800, centred"
+        },
+        "content": {
+            "background": "white",
+            "panels": "grey",
+            "accent": "thin primary rule on the edge of a panel or under a heading",
+            "text": "text (black) or navy"
+        }
+    }
+}
