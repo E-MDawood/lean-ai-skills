@@ -54,12 +54,15 @@ Use a tab on the GitLab host. **Reads go through the REST API from that tab** (`
 5. Watch the MR: `GET /api/v4/projects/<id>/merge_requests/<iid>` every 30 to 60 s (`state`, `merge_status`, `head_pipeline.status`, `merge_commit_sha`, `squash_commit_sha`). If the MR pipeline fails, stop: report the failed jobs (`GET /pipelines/<pid>/jobs`, name, stage, `allow_failure`) and do not merge.
 6. Merged: the release commit is `merge_commit_sha` (or `squash_commit_sha`, or the head `sha` when the project fast-forwards). Its short form is **the first 8 characters**, the form Coderz uses.
 
-## Step 3: target branch pipeline
+## Step 3: wait for build and publish (hard gate)
 
-1. Find the pipeline: `GET /api/v4/projects/<id>/pipelines?ref=<target>&sha=<full sha>`.
-2. Poll its jobs (`GET /pipelines/<pid>/jobs?per_page=100`) every 30 to 60 s.
-3. **The job that matters is the one that builds and publishes the image**: in the first stage, named like "Build and Publish", "build", "publish", "docker". Once it is `success`, go on to Coderz; scans and later stages may still be running (the user agreed the build is the important step). Report their state at the end.
-4. A failing job with `allow_failure: true` (Fortify on Lean projects often fails this way) does not block. Check the last few target pipelines to tell the user whether that job usually fails. A failing build job, or another required job before it, stops the release.
+**Nothing is saved or deployed on Coderz until the build and publish job of the merge commit has `status: success`.** The image does not exist before that, so an earlier deploy points the environment at an image it cannot pull. A passed merge request pipeline does not count: it only builds, it does not publish.
+
+1. Find the pipeline of the merge commit: `GET /api/v4/projects/<id>/pipelines?ref=<target>&sha=<full sha>`. It can take a minute to appear: look again, and never use another commit's pipeline instead.
+2. Poll its jobs (`GET /pipelines/<pid>/jobs?per_page=100`) every 30 to 60 s. Keep waiting while the build and publish job is `created`, `pending`, `waiting_for_resource`, `preparing` or `running`, and tell the user now and then that it is still building.
+3. **The job that matters is the one that builds and publishes the image**: in the first stage, named like "Build and Publish", "build", "publish", "docker". When building and publishing are separate jobs, wait for both. Only when it is `success`, go on to Coderz; scans and later stages may still be running (the user agreed the build is the important step). Report their state at the end.
+4. A failing job with `allow_failure: true` (Fortify on Lean projects often fails this way) does not block. Check the last few target pipelines to tell the user whether that job usually fails. A build and publish job that is `failed`, `canceled`, `skipped` or `manual`, or another required job failing before it, stops the release: report it and leave Coderz untouched. If it is still not done after 30 minutes, or no such job can be identified, stop and ask the user.
+5. Check the job once more right before saving on Coderz (step 5) and again before pressing Deploy (step 6).
 
 ## Step 4: find the Coderz product and apps
 
@@ -71,6 +74,8 @@ Coderz is `https://coderz.devclan.io`. Its pages call a JSON API on the same hos
 4. Never read or open the env, vault or secret parts of a spec or page; skip any key named like env, secret, vault, token, password or key, and never copy those values anywhere.
 
 ## Step 5: new spec version with the commit
+
+Start only when step 3's gate is passed.
 
 For each app:
 
@@ -106,13 +111,14 @@ Close the tabs the skill opened, then tell the user:
   |---|---|---|---|---|
   | frontend | 1.0.18 | 1.0.19 | 4bf6c3a5 | Development |
 
-- The merge request (number and link, branch kept), the MR pipeline result, the target pipeline (number, build job passed, jobs still running, allowed failures and whether they usually fail).
+- The merge request (number and link, branch kept), the MR pipeline result, the target pipeline (number, build and publish job passed and at what time, jobs still running, allowed failures and whether they usually fail).
 - What each environment now runs, including those not deployed (e.g. Testing and Staging still on 1.0.17).
 - Anything skipped or stopped, and why.
 
 ## Rules
 
 - The source branch is never deleted; never force push; never merge a failed required pipeline; never deploy to Production.
+- Never save a commit on Coderz or deploy it before its build and publish job succeeded, even when asked to hurry: say that it is still building and wait.
 - Only the Commit Id changes on Coderz; never edit other fields, delete a version or press Delete anywhere.
 - Never print or save tokens, cookies or secrets; no sign-in on the user's behalf.
 - One step fails twice in the same way: stop and report what was tried, do not loop.
