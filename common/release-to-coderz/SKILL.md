@@ -75,7 +75,7 @@ Coderz is `https://coderz.devclan.io`. Its pages call a JSON API on the same hos
 For each app:
 
 1. Open `https://coderz.devclan.io/uix/products/<product>/application/<app>/edit?version=<current version>`, tab **Definition**.
-2. The **Commit Id** field is `input[name=field-commit-id]`. It is a laggy React input that ignores a scripted value: click it, press End, Backspace until empty (8 presses for 8 characters), type the new 8-character id, then confirm with `javascript_tool` that the input's `value` is exactly the new id. Change no other field.
+2. The **Commit Id** field is `input[name=field-commit-id]`. It is a laggy React input that ignores a scripted value and drops keys typed quickly: click it, press Cmd+A then Backspace, wait a second, type the new 8-character id **one character at a time with a one-second wait between them**, then confirm with `javascript_tool` that the focused input's `value` is exactly the new id (the `name` attribute can disappear after the edit). Change no other field.
 3. Press **Save**. A "New Version Changes" panel opens:
    - Version Bump: **Patch** (unless the user asks for Minor or Major).
    - Change type, from the released commits: `fix` -> Fixed, `feat` -> Added, a mix or `refactor`/`chore` -> Updated, `perf` -> Performance, a security fix -> Security.
@@ -89,8 +89,8 @@ For each app:
 Skip with `--no-deploy`. For each app and each requested environment:
 
 1. Open `https://coderz.devclan.io/uix/products/<product>/application`. Each row has one cell per environment (Development, Testing, Staging, Production); "No Access" means the user cannot deploy there.
-2. In the cell, the button with `title="Upgrade to <new version>"` (an up arrow, find it with `javascript_tool` by its title) opens "Deploy Resource to <Environment>".
-3. Open **Compare Spec**: the only change must be `commitId` old -> new (plus the version annotations). Anything else changed: close and ask the user.
+2. In the cell, the button with `title="Upgrade to <new version>"` (an up arrow) opens "Deploy Resource to <Environment>". **Click it with `javascript_tool` (`document.querySelector('button[title="Upgrade to <new version>"]').click()`), never by coordinates:** the "Downgrade to Previous Version" arrow sits right next to it. Then check that the dialog shows "New v<new version>" before going on; a dialog offering an older version is a rollback: close it.
+3. Open **Compare Spec**: the only change must be `commitId` old -> new (plus the version annotations). To be sure, also diff the two compiled specs with `javascript_tool` (old and new version, same environment), listing changed paths and hiding the values of any env, secret, vault, token, password or key path. Anything else changed: close and ask the user.
 4. A deployment-window notice may show. Development's window is not enforced; if another environment's window is closed, stop and tell the user rather than forcing it.
 5. Press **Deploy**. The cell shows the new version within a few seconds.
 6. Verify: `GET /api/chart/<product>/application/<app>/<new version>/compiled/<environment>` -> `spec.commitId`, and the cell's version on the applications page.
