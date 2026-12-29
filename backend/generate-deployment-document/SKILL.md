@@ -120,7 +120,7 @@ Database      : database name the scripts run on (e.g. EligibilityEngine)       
                  "{Application} / {Staging|Production} / {new|updated|removed}"
                  (say "same as Staging" when Production matches)]   ← only if "Yes" was chosen
 [DNS          : the DNS entry]                    ← only if DNS was chosen
-[Integration  : the service name]                 ← only if Integration was chosen
+[Integration  : the service name and path]        ← only if Integration was chosen (base URLs are known, see section 04)
 [Script name  : your preferred file name]         ← only if "Other" was chosen
 ```
 
@@ -274,6 +274,18 @@ One row per DNS entry, with its status dropdown (New, Updated, Removed).
 #### 04 Integrations Required
 Subtitle: "New access to an API or a service." Three parts, each with a blue sub-heading:
 - **Base URLs**: `Environment | Base URL`, with one row each for Staging and Production.
+  All services Lean's backends call go through Apigee and share the same base URLs, so fill these in without asking and don't mark them `MISSING`:
+
+  | Environment | Base URL |
+  |---|---|
+  | Development (for reference, not in the document) | `https://internal-api.devclan.io` |
+  | Staging | `https://internal-api.leanstg.io` |
+  | Production | `https://internal-api.lean.sa` |
+
+  - Use them even when a service's integration guide lists another host (such as `api.leanstg.io` / `api.lean.sa`) or the partner's own host. Tell the developer about the difference so they can confirm it; don't change the document for it.
+  - Use another base URL only when the developer gives one, or the sprint's `deployment-requirements.md` says that service is an exception. Then add a `Service` column to the table.
+  - Only the base URL is shared. The service path, key and secret belong to each service: when unknown they stay `MISSING`.
+  - In section 06, a service on the shared base URL needs no base URL key of its own. If you can't see the application's shared value (e.g. `INTEGRATIONCONFIG__BASEURL`) for Staging or Production, add a line to the application callout asking to confirm it matches section 04.
 - **Services**: `No. | Service | Service Path | Status`.
 - **Endpoints**: `No. | Endpoint | Status`.
 
@@ -402,6 +414,7 @@ Before saving:
 - [ ] No missing-values banner or count anywhere; the `MISSING:` markers alone show what's missing
 - [ ] Page headers and footers on every page after the cover; `Page X of Y` uses auto fields
 - [ ] No real secrets in section 06
+- [ ] Section 04 uses the shared Apigee base URLs, unless the developer named an exception
 - [ ] Every fixed-choice cell (status, script type, environments, owner, API action) is a dropdown from `references/dropdowns.py`
 - [ ] Story numbers and titles in section 01 link to Jira
 - [ ] Every unknown value is marked `MISSING: ...` in orange, none left blank or guessed

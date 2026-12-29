@@ -65,7 +65,7 @@ The document follows the reference in `references/deployment-document-reference.
 1. **Scope**: the release's user stories, linked to Jira
 2. **Release Tags**: the frontend and backend application versions
 3. **DNS**: new DNS entries
-4. **Integrations Required**: base URLs, services and endpoints
+4. **Integrations Required**: base URLs, services and endpoints (the shared Apigee base URLs are filled in automatically)
 5. **Database Scripts**: SQL files to run on Staging and Production
 6. **Environment Variables**: new, updated and removed keys, per application and environment
 7. **Deployment Plan**: ordered tasks with owners
