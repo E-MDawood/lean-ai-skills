@@ -23,7 +23,11 @@ HERE = Path(__file__).parent
 
 
 def node(*args, timeout=480):
-    p = subprocess.run(['node', *map(str, args)], capture_output=True, text=True, timeout=timeout)
+    try:
+        p = subprocess.run(['node', *map(str, args)], capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        # A stuck sign-in (slow environment, network, a login page that never answers) must not lose the other users' results.
+        return {'error': f'timed out after {timeout} s'}
     line = (p.stdout.strip().splitlines() or [''])[-1]
     try: return json.loads(line)
     except Exception: return {'error': (p.stderr or p.stdout or 'no output').strip()[-300:]}

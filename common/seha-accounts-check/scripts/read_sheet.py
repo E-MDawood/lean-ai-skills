@@ -96,7 +96,10 @@ def main():
         # belongs to the same test user: the sheet only merged some of the columns.
         if not user and last_user and (r, 4) in merged and (r, 5) in merged: user = last_user
         if user: last_user = user
-        if role_ar: users.append({'roleAr': role_ar, 'username': user, 'account': account, 'organization': org, 'row': r})
+        if role_ar:
+            # One cell can list several test users for the same roles (one per line): each gets its own row.
+            for one in [u.strip() for u in str(user or '').replace(',', '\n').splitlines() if u.strip()] or [user]:
+                users.append({'roleAr': role_ar, 'username': one, 'account': account, 'organization': org, 'row': r})
 
     json.dump({'environment': env, 'service': service, 'permissions': {v['id']: v['en'] for v in permissions.values()},
                'roles': list(roles.values()), 'testUsers': users, 'unmappedPermissionLabels': sorted(missing)},
