@@ -1,6 +1,6 @@
 ---
 name: release-to-coderz
-description: Release the current branch of any Lean project end to end in one go - commit and push, open a GitLab merge request to the default branch (source branch kept), auto-merge it once its pipeline passes, wait for the target branch's build and publish job, put the merge commit into the matching Coderz application(s) as a new spec version with a change log entry, deploy that version to Development (other environments only when named), verify it, and report the Coderz product and a table of the apps with their new versions. Works for any GitLab repo whose apps are in Coderz (frontend, api, workers, gateways, several apps from one repo). Use it when asked to "release", "ship to dev", "merge and deploy", "push, merge and update Coderz", "update the commit id on Coderz" or "deploy the latest commit".
+description: Release the current branch of any Lean project end to end in one go - commit and push, open a GitLab merge request to the default branch (source branch kept), auto-merge it once its pipeline passes, wait for the first two stages of the target branch's pipeline (package and quality), put the merge commit into the matching Coderz application(s) as a new spec version with a change log entry, deploy that version to Development (other environments only when named), verify it, and report the Coderz product and a table of the apps with their new versions. Works for any GitLab repo whose apps are in Coderz (frontend, api, workers, gateways, several apps from one repo). Use it when asked to "release", "ship to dev", "merge and deploy", "push, merge and update Coderz", "update the commit id on Coderz" or "deploy the latest commit".
 ---
 
 # Release to Coderz
@@ -8,7 +8,7 @@ description: Release the current branch of any Lean project end to end in one go
 One command from a working branch to a running Development environment:
 
 ```
-commit + push -> merge request -> MR pipeline -> merge -> target pipeline (build and publish)
+commit + push -> merge request -> MR pipeline -> merge -> target pipeline (package and quality stages)
   -> Coderz: new spec version with the merge commit -> deploy to Development -> verify -> report
 ```
 
@@ -54,15 +54,24 @@ Use a tab on the GitLab host. **Reads go through the REST API from that tab** (`
 5. Watch the MR: `GET /api/v4/projects/<id>/merge_requests/<iid>` every 30 to 60 s (`state`, `merge_status`, `head_pipeline.status`, `merge_commit_sha`, `squash_commit_sha`). If the MR pipeline fails, stop: report the failed jobs (`GET /pipelines/<pid>/jobs`, name, stage, `allow_failure`) and do not merge.
 6. Merged: the release commit is `merge_commit_sha` (or `squash_commit_sha`, or the head `sha` when the project fast-forwards). Its short form is **the first 8 characters**, the form Coderz uses.
 
-## Step 3: wait for build and publish (hard gate)
+## Step 3: wait for the first two stages (hard gate)
 
-**Nothing is saved or deployed on Coderz until the build and publish job of the merge commit has `status: success`.** The image does not exist before that, so an earlier deploy points the environment at an image it cannot pull. A passed merge request pipeline does not count: it only builds, it does not publish.
+**Nothing is saved or deployed on Coderz until the first two stages of the merge commit's pipeline have finished** (the first two circles in GitLab):
+
+| Circle | Stage on Lean projects | Jobs | Gate |
+|---|---|---|---|
+| 1 | `package` | Extract Content, Build and Publish | Must succeed: the image does not exist before that, so an earlier deploy points the environment at an image it cannot pull |
+| 2 | `quality` | Sonar Scan, Validate Repo | Every job must be finished |
+| 3 | `security` | Fortify, Trivy, Semgrep, Gitleaks and the other scans | Not waited for: report their state at the end |
+
+A passed merge request pipeline does not count: it only builds, it does not publish.
 
 1. Find the pipeline of the merge commit: `GET /api/v4/projects/<id>/pipelines?ref=<target>&sha=<full sha>`. It can take a minute to appear: look again, and never use another commit's pipeline instead.
-2. Poll its jobs (`GET /pipelines/<pid>/jobs?per_page=100`) every 30 to 60 s. Keep waiting while the build and publish job is `created`, `pending`, `waiting_for_resource`, `preparing` or `running`, and tell the user now and then that it is still building.
-3. **The job that matters is the one that builds and publishes the image**: in the first stage, named like "Build and Publish", "build", "publish", "docker". When building and publishing are separate jobs, wait for both. Only when it is `success`, go on to Coderz; scans and later stages may still be running (the user agreed the build is the important step). Report their state at the end.
-4. A failing job with `allow_failure: true` (Fortify on Lean projects often fails this way) does not block. Check the last few target pipelines to tell the user whether that job usually fails. A build and publish job that is `failed`, `canceled`, `skipped` or `manual`, or another required job failing before it, stops the release: report it and leave Coderz untouched. If it is still not done after 30 minutes, or no such job can be identified, stop and ask the user.
-5. Check the job once more right before saving on Coderz (step 5) and again before pressing Deploy (step 6).
+2. Read its jobs with their `stage` (`GET /pipelines/<pid>/jobs?per_page=100`) and take the stages in the order they run. The API does not list jobs in stage order: when the names differ from the table, confirm the order from the circles on the pipeline or commit page. When the build and the publish are in different stages, wait for the publish stage and the stage after it.
+3. Poll the jobs every 30 to 60 s. Keep waiting while any job of the first two stages is `created`, `pending`, `waiting_for_resource`, `preparing` or `running`, and tell the user now and then which job is still running. Build and Publish being `success` is not enough on its own.
+4. The gate is passed when the build and publish job is `success` and every job of the first two stages is finished: `success`, or `failed` with `allow_failure: true`. An allowed failure does not block, but name it in the report and say whether it usually fails (check the last few target pipelines; Fortify in the third stage often does).
+5. A build and publish job that is `failed`, `canceled`, `skipped` or `manual`, or a required job of the first two stages that fails, stops the release: report it and leave Coderz untouched. If the first two stages are not done after 30 minutes, or the stages cannot be identified, stop and ask the user.
+6. **Read the jobs of both stages again right before saving on Coderz (step 5) and again right before pressing Deploy (step 6).** Never rely on the earlier check.
 
 ## Step 4: find the Coderz product and apps
 
@@ -75,7 +84,7 @@ Coderz is `https://coderz.devclan.io`. Its pages call a JSON API on the same hos
 
 ## Step 5: new spec version with the commit
 
-Start only when step 3's gate is passed.
+Start only when step 3's gate is passed (both stages finished), checked again now.
 
 For each app:
 
@@ -97,7 +106,7 @@ Skip with `--no-deploy`. For each app and each requested environment:
 2. In the cell, the button with `title="Upgrade to <new version>"` (an up arrow) opens "Deploy Resource to <Environment>". **Click it with `javascript_tool` (`document.querySelector('button[title="Upgrade to <new version>"]').click()`), never by coordinates:** the "Downgrade to Previous Version" arrow sits right next to it. Then check that the dialog shows "New v<new version>" before going on; a dialog offering an older version is a rollback: close it.
 3. Open **Compare Spec**: the only change must be `commitId` old -> new (plus the version annotations). To be sure, also diff the two compiled specs with `javascript_tool` (old and new version, same environment), listing changed paths and hiding the values of any env, secret, vault, token, password or key path. Anything else changed: close and ask the user.
 4. A deployment-window notice may show. Development's window is not enforced; if another environment's window is closed, stop and tell the user rather than forcing it.
-5. Press **Deploy**. The cell shows the new version within a few seconds.
+5. Check step 3's gate once more, then press **Deploy**. The cell shows the new version within a few seconds.
 6. Verify: `GET /api/chart/<product>/application/<app>/<new version>/compiled/<environment>` -> `spec.commitId`, and the cell's version on the applications page.
 
 ## Step 7: report
@@ -111,14 +120,14 @@ Close the tabs the skill opened, then tell the user:
   |---|---|---|---|---|
   | frontend | 1.0.18 | 1.0.19 | 4bf6c3a5 | Development |
 
-- The merge request (number and link, branch kept), the MR pipeline result, the target pipeline (number, build and publish job passed and at what time, jobs still running, allowed failures and whether they usually fail).
+- The merge request (number and link, branch kept), the MR pipeline result, the target pipeline (number, the first two stages finished and at what time, security scans still running, allowed failures and whether they usually fail).
 - What each environment now runs, including those not deployed (e.g. Testing and Staging still on 1.0.17).
 - Anything skipped or stopped, and why.
 
 ## Rules
 
 - The source branch is never deleted; never force push; never merge a failed required pipeline; never deploy to Production.
-- Never save a commit on Coderz or deploy it before its build and publish job succeeded, even when asked to hurry: say that it is still building and wait.
+- Never save a commit on Coderz or deploy it before the first two stages of its pipeline finished (build and publish succeeded, quality done), even when asked to hurry: say which job is still running and wait.
 - Only the Commit Id changes on Coderz; never edit other fields, delete a version or press Delete anywhere.
 - Never print or save tokens, cookies or secrets; no sign-in on the user's behalf.
 - One step fails twice in the same way: stop and report what was tried, do not loop.

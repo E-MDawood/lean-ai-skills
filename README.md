@@ -32,7 +32,7 @@ Skills are grouped into three folders by the kind of project they are for:
 | [seha-accounts-check](common/seha-accounts-check/) | Checks the SEHA test accounts from the PM's accounts workbook (roles, service menu, permission IDs in SEHA's token, then the mapping to the app's token), generates the users and permissions reference files, and re-checks only what changed when the sheet is updated |
 | [lean-brand](common/lean-brand/) | Lean's look (colours, Cairo font, logos, cover/section/closing layouts) as `brand.json`, `brand.css` and logo files, for any skill that makes videos, slides, documents or pages for a Lean project |
 | [demo-video](common/demo-video/) | Records a narrated demo video of the app's happy scenarios, role by role, with Lean-branded title cards (from `lean-brand`), and builds one checked MP4 |
-| [release-to-coderz](common/release-to-coderz/) | Releases the current branch end to end: commit and push, GitLab merge request (source branch kept) and auto-merge, waits for the build and publish job, puts the merge commit on the matching Coderz apps as a new version, deploys it to Development and reports the product and the apps with their new versions |
+| [release-to-coderz](common/release-to-coderz/) | Releases the current branch end to end: commit and push, GitLab merge request (source branch kept) and auto-merge, waits for the package and quality stages, puts the merge commit on the matching Coderz apps as a new version, deploys it to Development and reports the product and the apps with their new versions |
 
 ### Frontend
 
